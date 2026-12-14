@@ -1,0 +1,84 @@
+
+@import "tailwindcss" source("../");
+
+:root {
+  --color-primary: #1E3A5F;
+  --color-accent: #2563EB;
+  --color-success: #16A34A;
+  --color-error: #DC2626;
+  --color-text: #374151;
+  --color-text-secondary: #6B7280;
+  --color-border: #D1D5DB;
+  --color-divider: #E5E7EB;
+  --color-bg: #FFFFFF;
+  --color-bg-form: #F8FAFC;
+}
+
+@theme inline {
+  --color-primary: var(--color-primary);
+  --color-accent: var(--color-accent);
+  --color-success: var(--color-success);
+  --color-error: var(--color-error);
+}
+
+body {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-slide-in {
+  animation: fadeSlideIn 0.3s ease-out;
+}
+
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out;
+}
+
+.animate-fade-in-delay {
+  animation: fadeIn 0.5s ease-out 0.15s both;
+}
+
+.animate-fade-in-delay-2 {
+  animation: fadeIn 0.5s ease-out 0.3s both;
+}
+
+
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 9999px;
+}
+@font-face{font-family:Pretendard;font-weight:100;font-display:swap;src:url('/fonts/Pretendard-Thin.woff2') format('woff2')}
+@font-face{font-family:Pretendard;font-weight:200;font-display:swap;src:url('/fonts/Pretendard-ExtraLight.woff2') format('woff2')}
+@font-face{font-family:Pretendard;font-weight:300;font-display:swap;src:url('/fonts/Pretendard-Light.woff2') format('woff2')}
+@font-face{font-family:Pretendard;font-weight:400;font-display:swap;src:url('/fonts/Pretendard-Regular.woff2') format('woff2')}
+@font-face{font-family:Pretendard;font-weight:500;font-display:swap;src:url('/fonts/Pretendard-Medium.woff2') format('woff2')}
+@font-face{font-family:Pretendard;font-weight:600;font-display:swap;src:url('/fonts/Pretendard-SemiBold.woff2') format('woff2')}
+@font-face{font-family:Pretendard;font-weight:700;font-display:swap;src:url('/fonts/Pretendard-Bold.woff2') format('woff2')}
+@font-face{font-family:Pretendard;font-weight:800;font-display:swap;src:url('/fonts/Pretendard-ExtraBold.woff2') format('woff2')}
+@font-face{font-family:Pretendard;font-weight:900;font-display:swap;src:url('/fonts/Pretendard-Black.woff2') format('woff2')}

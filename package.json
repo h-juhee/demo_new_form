@@ -1,0 +1,23 @@
+{
+  "dependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^20.19.43",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "next": "16.5.1",
+    "playwright": "^1.66.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "serve": "^14.2.8",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  },
+  "name": "clinic-portfolio",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --turbopack -p 4186",
+    "build": "next build --webpack",
+    "start": "serve out -l tcp://127.0.0.1:4186 --no-clipboard",
+    "test": "node smoke.cjs"
+  }
+}
