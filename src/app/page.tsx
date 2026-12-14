@@ -96,11 +96,6 @@ export default function Home() {
             </button>
           </div>
         )}
-
-        <nav className="mt-6 flex justify-center gap-5 text-sm font-semibold text-blue-700">
-          <a href="/new-clinic/?preset=marketing&amp;sample=1">예시 양식 체험</a>
-          <a href="/admin/schedule/">관리자 대시보드</a>
-        </nav>
       </div>
     </div>
   );
