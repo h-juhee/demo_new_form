@@ -66,7 +66,7 @@ function SummaryContent() {
   };
 
   const copyLink = () => {
-    const url = `${window.location.origin}/summary?id=${pageId}`;
+    const url = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(pageId)}`;
     navigator.clipboard.writeText(url).then(() => {
       alert('이 브라우저에서 열 수 있는 링크를 복사했습니다.');
     });
