@@ -504,6 +504,50 @@ const PRESET_SCOPE: Record<string, FormData['scope']> = {
   package: { marketing: true, viral: true, web: true, logo: true, video: true },
 };
 
+function createSample(scope: FormData['scope']): FormData {
+  const sample = structuredClone(INITIAL_DATA);
+  Object.assign(sample.step1, {
+    clinicType: 'dental', clinicName:'솔여울치과의원', doctorName:'윤다빈',
+    phone:'02-0000-0000', openDatePending:true,
+    region:{city:'서울특별시',district:'강동구',dong:'천호동'}, address:'물빛정원길 00, 햇살관 3층',
+    doctors:[{name:'윤다빈',title:'대표원장',specialty:'통합치의학',education:'늘봄대학교 치의학과 졸업',career:'전) 다온숲치과의원 진료원장'}]
+  });
+  sample.step2.dentalSubjects=['구강검진','충치치료','치주치료'];
+  sample.step2.topSubjects=['치주치료'];
+  Object.assign(sample.step3,{equipment:['치과용 CT','구강스캐너'],facilities:['감염관리실'],parking:{available:'가능',detail:'지하 1층 2시간 무료'},labRoomAnswered:true});
+  Object.assign(sample.step4,{brandTone:'편안하고 따뜻한',brandColorTones:['블루(신뢰·전문)'],oneLiner:'온 가족이 편안하게 찾는 동네 치과',locationTarget:'인근 거주 가족'});
+  sample.scope = { ...scope };
+  if (scope.marketing || scope.viral) {
+    Object.assign(sample.step5, {
+      marketingGoals: ['지역 인지도 향상'], desiredChannels: ['네이버 블로그'],
+      didInfo: '대기실 벽면 55인치 가로형 모니터 1대',
+    });
+    for (const [key] of SETUP_ACCOUNTS) sample.accounts[key].status = 'create';
+  }
+  if (scope.web) {
+    Object.assign(sample.stepWeb, {
+      homepageDeadline: '개원 2주 전', maintenance: '희망함',
+      cmsNeed: '직접 관리 예정(CMS 필요)', renewalType: '신규 제작',
+      feedbackChannel: '이메일', desiredDomain: 'solyeoul.example.org', ssl: '미설치',
+      mustHavePages: '의료진 소개, 진료 안내, 오시는 길',
+      subway: '천호역에서 도보 5분', bus: '물빛정원 정류장 하차', locationNote: '햇살관 3층',
+    });
+  }
+  if (scope.logo) {
+    Object.assign(sample.stepDesign, {
+      logoType: '심볼+워드마크 결합형', logoNotation: '한글 단독',
+      logoMotif: '물결과 미소를 닮은 곡선', colorPreference: ['블루(신뢰·전문)'],
+    });
+  }
+  if (scope.video) {
+    Object.assign(sample.stepDesign, {
+      videoMessage: '첫 방문부터 진료까지 편안한 분위기를 보여 주세요.',
+      videoChannels: ['홈페이지(16:9)', '대기실 모니터'], videoItems: ['의료진 1분 인트로'],
+    });
+  }
+  return sample;
+}
+
 export default function NewClinicPage() {
   const router = useRouter();
   const [stepId, setStepId] = useState<StepId>('basic');
@@ -541,20 +585,8 @@ export default function NewClinicPage() {
 
   useEffect(() => {
     if (new URLSearchParams(location.search).get('sample') === '1') {
-      const sample = structuredClone(INITIAL_DATA);
-      Object.assign(sample.step1, {
-        clinicType: 'dental', clinicName:'솔여울치과의원', doctorName:'윤다빈',
-        phone:'02-0000-0000', openDatePending:true,
-        region:{city:'서울특별시',district:'강동구',dong:'천호동'}, address:'물빛정원길 00, 햇살관 3층',
-        doctors:[{name:'윤다빈',title:'대표원장',specialty:'통합치의학',education:'늘봄대학교 치의학과 졸업',career:'전) 다온숲치과의원 진료원장'}]
-      });
-      sample.step2.dentalSubjects=['구강검진','충치치료','치주치료'];
-      sample.step2.topSubjects=['치주치료'];
-      Object.assign(sample.step3,{equipment:['치과용 CT','구강스캐너'],facilities:['감염관리실'],parking:{available:'가능',detail:'지하 1층 2시간 무료'},labRoomAnswered:true});
-      Object.assign(sample.step4,{brandTone:'편안하고 따뜻한',brandColorTones:['블루(신뢰·전문)'],oneLiner:'온 가족이 편안하게 찾는 동네 치과',locationTarget:'인근 거주 가족'});
-      Object.assign(sample.step5,{marketingGoals:['지역 인지도 향상'],desiredChannels:['네이버 블로그'],didInfo:'대기실 벽면 55인치 가로형 모니터 1대'});
-      for(const [key] of SETUP_ACCOUNTS) sample.accounts[key].status='create';
-      setData(sample);
+      const preset = new URLSearchParams(location.search).get('preset') || '';
+      setData(createSample(PRESET_SCOPE[preset] ?? INITIAL_DATA.scope));
       setSessionId(generateSessionId());
       return;
     }
@@ -574,6 +606,15 @@ export default function NewClinicPage() {
       setDirectorMode(true);
     }
   }, []);
+
+  const fillSample = () => {
+    const blank = { ...INITIAL_DATA, scope: data.scope };
+    const hasInput = JSON.stringify(data) !== JSON.stringify(blank);
+    if (hasInput && !window.confirm('모든 단계의 입력 내용을 예시 데이터로 바꿀까요?')) return;
+    setData(createSample(data.scope));
+    setConfirmed(false);
+    setSubmitError(null);
+  };
 
   const handleRestore = () => {
     if (!showRestore) return;
@@ -814,6 +855,15 @@ export default function NewClinicPage() {
 
 
       <main className="flex-1 max-w-3xl mx-auto w-full px-5 py-5 pb-52">
+        {current.id === 'basic' && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-blue-50 px-4 py-2">
+            <span className="text-xs font-semibold text-blue-900">데모 모드</span>
+            <button type="button" onClick={fillSample}
+              className="rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100">
+              예시 데이터 한 번에 채우기
+            </button>
+          </div>
+        )}
         <div key={stepId}>
           {current.id === 'basic' && <Step1 onClinicTypeChange={(clinicType) => setData((prev) => ({ ...prev, step1: { ...prev.step1, clinicType }, accounts: { ...prev.accounts, dentalAd: { id: '', pw: '' } }, step2: { ...prev.step2, dentalSubjects: [], customSubjects: '', topSubjects: [], topSubjectsOther: '', implantMaterials: {}, implantOther: '', alignerOptions: [], alignerOther: '', pediatricOrthoOptions: [], pediatricOrthoOther: '', treatments: [], treatmentOther: '', programInfo: '', herbalInfo: '' }, step3: { ...prev.step3, equipment: [], equipmentModels: {}, equipmentDetail: '', facilities: [], beds: '', decoction: '', hasLabRoom: false, labRoomAnswered: false, labEquipment: [], labLocation: '', labOperation: '', labTechnician: '', labFeatures: '' } }))} data={data.step1} profile={data.step4} onProfileChange={(u) => updateStep('step4', u)} onChange={(u) => updateStep('step1', u)} />}
           {current.id === 'scope' && <StepScope data={data.scope} onChange={(u) => updateStep('scope', u)} />}

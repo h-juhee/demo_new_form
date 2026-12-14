@@ -7,7 +7,14 @@ const errors=[]
 await page.route('**/*',r=>{const u=r.request().url();if(!u.startsWith(origin+'/')||/\/(api|local)\//.test(u)){errors.push(u);return r.abort()}return r.continue()})
 page.on('pageerror',e=>errors.push(e.message))
 page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
-page.on('dialog',d=>d.accept())
+let cancelOverwrite=false, prompts=0
+page.on('dialog',d=>{
+  if(d.message().includes('예시 데이터로')) {
+    prompts++
+    if(cancelOverwrite) return d.dismiss()
+  }
+  return d.accept()
+})
 page.setDefaultTimeout(5500)
 const go=async p=>{await page.goto(origin+p);await page.waitForTimeout(450)}
 const click=s=>page.getByText(s,{exact:true}).first().click()
@@ -21,6 +28,31 @@ console.log('font',await page.evaluate(()=>getComputedStyle(document.body).fontF
 await click('신규개원');await click('마케팅 계약');await page.waitForURL('**/new-clinic/**')
 await page.waitForTimeout(550)
 console.log('new', (await page.innerText('body')).slice(0,90))
+const fill='예시 데이터 한 번에 채우기'
+for(const [preset,steps] of [['marketing',5],['web',5],['package',7]]) {
+  if(preset!=='marketing'){
+    await go('/new-clinic/?preset='+preset)
+    await click('새로 시작')
+  }
+  await click(fill)
+  await page.locator('input[value="솔여울치과의원"]').first().waitFor()
+  if(preset==='marketing'){
+    assert.equal(prompts,0)
+    await page.locator('input[value="솔여울치과의원"]').first().fill('수정한 예시치과')
+    cancelOverwrite=true
+    await click(fill)
+    assert(await page.locator('input[value="수정한 예시치과"]').count())
+    cancelOverwrite=false
+    await click(fill)
+    assert.equal(prompts,2)
+    assert(await page.locator('input[value="솔여울치과의원"]').count())
+  }
+  for(let i=0;i<steps;i++) await click('다음')
+  assert.equal(await page.getByText(fill).count(),0)
+  assert(!await page.locator('input[type=checkbox]').last().isChecked())
+  await page.getByText('확인 후 제출 가능',{exact:true}).first().waitFor()
+  console.log(preset,'sample OK')
+}
 await go('/new-clinic/?preset=marketing&sample=1')
 for(let i=0;i<5;i++) await click('다음')
 await page.locator('input[type=checkbox]').last().check({force:true})
